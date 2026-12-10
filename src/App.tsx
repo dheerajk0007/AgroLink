@@ -37,12 +37,17 @@ import GpsMapPage from "./pages/dashboard/GpsMapPage";
 import NotificationsPage from "./pages/dashboard/NotificationsPage";
 import FarmerSettingsPage from "./pages/dashboard/farmer/FarmerSettingsPage";
 import OffersPage from "./pages/dashboard/farmer/OffersPage";
+import SubscriptionPage from "./pages/dashboard/SubscriptionPage";
+import TwoFactorAuth from "./pages/dashboard/TwoFactorAuth";
+import FarmerGroupTasksPage from "./pages/dashboard/farmer/GroupTasksPage";
 import AiAssistantPage from "./pages/dashboard/AiAssistantPage";
 
 import WorkerDashboard from "./pages/dashboard/WorkerDashboard";
 import MyJobsPage from "./pages/dashboard/worker/MyJobsPage";
 import ReviewsPage from "./pages/dashboard/worker/ReviewsPage";
 import EarningsPage from "./pages/dashboard/worker/EarningsPage";
+import WithdrawEarningsPage from "./pages/dashboard/worker/WithdrawEarningsPage";
+import WorkerGroupTasksPage from "./pages/dashboard/worker/GroupTasksPage";
 import WorkerChatPage from "./pages/dashboard/worker/WorkerChatPage";
 import WorkerNotificationsPage from "./pages/dashboard/worker/WorkerNotificationsPage";
 import WorkerSettingsPage from "./pages/dashboard/worker/WorkerSettingsPage";
@@ -128,6 +133,9 @@ const App = () => (
                         <Route path="/dashboard/farmer/payments" element={guard(["farmer"], <PaymentsPage />)} />
                         <Route path="/dashboard/farmer/payments/:id" element={guard(["farmer"], <TransactionDetailPage />)} />
                         <Route path="/dashboard/farmer/offers" element={guard(["farmer"], <OffersPage />)} />
+                        <Route path="/dashboard/farmer/subscription" element={guard(["farmer"], <SubscriptionPage />)} />
+                        <Route path="/dashboard/farmer/2fa" element={guard(["farmer"], <TwoFactorAuth />)} />
+                        <Route path="/dashboard/farmer/group-tasks" element={guard(["farmer"], <FarmerGroupTasksPage />)} />
                         <Route path="/dashboard/farmer/chat" element={guard(["farmer"], <ChatPage />)} />
                         <Route path="/dashboard/farmer/weather" element={guard(["farmer"], <WeatherPage />)} />
                         <Route path="/dashboard/farmer/ai" element={guard(["farmer"], <AiAssistantPage role="farmer" />)} />
@@ -140,6 +148,8 @@ const App = () => (
                         <Route path="/dashboard/worker/jobs" element={guard(["worker"], <MyJobsPage />)} />
                         <Route path="/dashboard/worker/reviews" element={guard(["worker"], <ReviewsPage />)} />
                         <Route path="/dashboard/worker/earnings" element={guard(["worker"], <EarningsPage />)} />
+                        <Route path="/dashboard/worker/withdraw" element={guard(["worker"], <WithdrawEarningsPage />)} />
+                        <Route path="/dashboard/worker/group-tasks" element={guard(["worker"], <WorkerGroupTasksPage />)} />
                         <Route path="/dashboard/worker/chat" element={guard(["worker"], <WorkerChatPage />)} />
                         <Route path="/dashboard/worker/notifications" element={guard(["worker"], <WorkerNotificationsPage />)} />
                         <Route path="/dashboard/worker/settings" element={guard(["worker"], <WorkerSettingsPage />)} />

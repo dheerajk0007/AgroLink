@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
+    "seed:all": "node scripts/seedAll.js",
     "seed:admin": "node scripts/createAdmin.js",
     "test": "cross-env NODE_ENV=test jest --runInBand --forceExit"
   },
@@ -23,8 +24,10 @@
     "mongoose": "^8.24.12",
     "nodemon": "^3.1.4",
     "pdfkit": "^0.13.0",
+    "qrcode": "^1.5.3",
     "razorpay": "^2.9.8",
-    "socket.io": "^4.7.2"
+    "socket.io": "^4.7.2",
+    "speakeasy": "^2.0.0"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",

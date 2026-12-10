@@ -93,6 +93,10 @@ const createApp = () => {
   app.use("/api/meta", require("./routes/metaRoutes"));
   app.use("/api/analytics", require("./routes/analyticsRoutes"));
   app.use("/api/emi", require("./routes/emiRoutes"));
+  app.use("/api/subscription", require("./routes/subscriptionRoutes"));
+  app.use("/api/2fa", require("./routes/twoFactorRoutes"));
+  app.use("/api/withdrawals", require("./routes/withdrawalRoutes"));
+  app.use("/api/group-tasks", require("./routes/groupTaskRoutes"));
   app.use("/api/ai", require("./routes/aiRoutes"));
   app.use("/api/assistant", sensitiveLimiter, require("./routes/assistantRoutes"));
 
