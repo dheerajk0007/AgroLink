@@ -17,7 +17,7 @@ services:
       - ./backend/.env
     environment:
       - MONGO_URI=mongodb://mongo:27017/agrolink
-      - CLIENT_URL=http://localhost
+      - CLIENT_URL=https://agro-link-nu.vercel.app/
       # Payments run in clearly-labelled TEST MODE unless both Razorpay keys are provided (e.g. via backend/.env)
       - NODE_ENV=production
       - ALLOW_TEST_PAYMENTS=${ALLOW_TEST_PAYMENTS:-false}
