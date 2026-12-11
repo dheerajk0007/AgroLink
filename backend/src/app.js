@@ -5,14 +5,24 @@ const mongoose = require("mongoose");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const { parseCookies, sanitizeInput, apiLimiter, sensitiveLimiter } = require("./middleware/security");
 
+const VERCEL_ORIGIN_RE = /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.vercel\.app$/i;
+
 const buildCorsOptions = () => {
   const configured = (process.env.CLIENT_URL || "http://localhost:5173")
     .split(",")
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/+$/, ""))
     .filter(Boolean);
   const allowed = new Set([...configured, "http://localhost:8080", "http://127.0.0.1:8080", "http://localhost:5173", "http://127.0.0.1:5173"]);
   return {
-    origin: (origin, callback) => (!origin || allowed.has(origin) ? callback(null, true) : callback(new Error("Not allowed by CORS"))),
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalized = origin.trim().replace(/\/+$/, "");
+      if (allowed.has(normalized)) return callback(null, true);
+      if (process.env.ALLOW_VERCEL_ORIGINS !== "false" && VERCEL_ORIGIN_RE.test(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization"],
@@ -31,6 +41,7 @@ const createApp = () => {
   );
   const corsOptions = buildCorsOptions();
   app.use(cors(corsOptions));
+  app.options("*", cors(corsOptions));
   app.use(parseCookies);
 
   // Razorpay webhooks need the raw bytes for signature verification, so mount before express.json().

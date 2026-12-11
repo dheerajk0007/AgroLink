@@ -26,14 +26,21 @@ const generateToken = (user, remember = true) => {
 
 const COOKIE_NAME = "agrolink_token";
 
-const cookieOptions = (remember = true) => {
+const baseCookieOptions = () => {
   const isProd = process.env.NODE_ENV === "production";
-  const maxAgeMs = remember ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
   return {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? "strict" : "lax",
+    // Cross-site frontends (Vercel -> Render) require SameSite=None over HTTPS.
+    sameSite: isProd ? "none" : "lax",
     path: "/",
+  };
+};
+
+const cookieOptions = (remember = true) => {
+  const maxAgeMs = remember ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+  return {
+    ...baseCookieOptions(),
     ...(remember ? { maxAge: maxAgeMs } : {}),
   };
 };
@@ -107,12 +114,7 @@ const logout = asyncHandler(async (req, res) => {
     { _id: req.user._id },
     { $set: { isOnline: false, lastSeen: new Date() }, $inc: { tokenVersion: 1 } }
   );
-  res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "strict" : "lax",
-    path: "/",
-  });
+  res.clearCookie(COOKIE_NAME, baseCookieOptions());
   res.status(200).json({ success: true, message: "Logged out" });
 });
 
