@@ -241,7 +241,7 @@ const WithdrawEarningsPage = () => {
               {/* Method Selection */}
               <div className="space-y-2">
                 <Label>Withdrawal Method</Label>
-                <RadioGroup value={method} onValueChange={setMethod} className="space-y-3">
+                <RadioGroup value={method} onValueChange={(v) => setMethod(v as WithdrawalMethod)} className="space-y-3">
                   {WITHDRAWAL_METHODS.map((m) => (
                     <div key={m.value} className="flex items-start gap-4 p-4 border rounded-lg hover:bg-accent cursor-pointer transition-colors">
                       <RadioGroupItem value={m.value} className="mt-1" />

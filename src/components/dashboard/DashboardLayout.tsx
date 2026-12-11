@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Bell, BarChart3, Calendar, Check, ChevronDown, Cloud, CreditCard, Globe, Home, Languages, Leaf, LogOut, MapPin, MessageCircle, Package, Sprout, Settings, Star, SunMedium, MoonStar, Tag, Tractor, Users, Wallet, User, Menu, X, Wifi, WifiOff, ShoppingBag, Phone, IndianRupee, Search } from "lucide-react";
+import { Bell, BarChart3, Bot, Briefcase, Calendar, Check, Cloud, CreditCard, Crown, FileText, Globe, Home, KeyRound, Leaf, LogOut, MapPin, MessageCircle, Package, Sprout, Settings, Star, SunMedium, MoonStar, Tag, Tractor, Users, Wallet, Menu, X, Wifi, WifiOff, ShoppingBag, IndianRupee, Search, Banknote } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { LANGUAGES, useLanguage } from "@/contexts/LanguageContext";
@@ -40,6 +40,13 @@ const navKeyMap: Record<string, string> = {
   "EMI / Loans": "emi",
   Search: "search",
   Offers: "offers",
+  "Group Tasks": "groupTasks",
+  Withdrawals: "withdrawals",
+  Subscription: "subscription",
+  Subscriptions: "subscriptions",
+  "2FA Security": "twoFactor",
+  "AI Assistant": "aiAssistant",
+  "System Logs": "systemLogs",
 };
 
 const roleNavItems = {
@@ -52,13 +59,17 @@ const roleNavItems = {
     { icon: Leaf, label: "Fertilizer", path: "/dashboard/farmer/fertilizers" },
     { icon: Package, label: "My Rentals", path: "/dashboard/farmer/rentals" },
     { icon: Users, label: "Workers", path: "/dashboard/farmer/workers" },
+    { icon: Briefcase, label: "Group Tasks", path: "/dashboard/farmer/group-tasks" },
     { icon: Calendar, label: "Bookings", path: "/dashboard/farmer/bookings" },
     { icon: Tag, label: "Offers", path: "/dashboard/farmer/offers" },
     { icon: CreditCard, label: "Payments", path: "/dashboard/farmer/payments" },
     { icon: IndianRupee, label: "EMI / Loans", path: "/dashboard/farmer/emi" },
+    { icon: Crown, label: "Subscription", path: "/dashboard/farmer/subscription" },
     { icon: MessageCircle, label: "Chat", path: "/dashboard/farmer/chat" },
     { icon: Cloud, label: "Weather", path: "/dashboard/farmer/weather" },
+    { icon: Bot, label: "AI Assistant", path: "/dashboard/farmer/ai" },
     { icon: Bell, label: "Notifications", path: "/dashboard/farmer/notifications" },
+    { icon: KeyRound, label: "2FA Security", path: "/dashboard/farmer/2fa" },
     { icon: Settings, label: "Settings", path: "/dashboard/farmer/settings" },
   ],
   owner: [
@@ -68,20 +79,28 @@ const roleNavItems = {
     { icon: ShoppingBag, label: "Sell Products", path: "/dashboard/owner/sell-products" },
     { icon: Package, label: "Rented Out", path: "/dashboard/owner/rentals" },
     { icon: Wallet, label: "Earnings", path: "/dashboard/owner/earnings" },
+    { icon: Crown, label: "Subscription", path: "/dashboard/owner/subscription" },
     { icon: Cloud, label: "Weather", path: "/dashboard/owner/weather" },
+    { icon: Bot, label: "AI Assistant", path: "/dashboard/owner/ai" },
     { icon: MessageCircle, label: "Chat", path: "/dashboard/owner/chat" },
     { icon: Bell, label: "Notifications", path: "/dashboard/owner/notifications" },
+    { icon: KeyRound, label: "2FA Security", path: "/dashboard/owner/2fa" },
     { icon: Settings, label: "Settings", path: "/dashboard/owner/settings" },
   ],
   worker: [
     { icon: Home, label: "Dashboard", path: "/dashboard/worker" },
     { icon: MapPin, label: "GPS Map", path: "/dashboard/worker/map" },
     { icon: Calendar, label: "My Jobs", path: "/dashboard/worker/jobs" },
+    { icon: Briefcase, label: "Group Tasks", path: "/dashboard/worker/group-tasks" },
     { icon: Star, label: "Reviews", path: "/dashboard/worker/reviews" },
     { icon: CreditCard, label: "Earnings", path: "/dashboard/worker/earnings" },
+    { icon: Banknote, label: "Withdrawals", path: "/dashboard/worker/withdraw" },
+    { icon: Crown, label: "Subscription", path: "/dashboard/worker/subscription" },
     { icon: Cloud, label: "Weather", path: "/dashboard/worker/weather" },
+    { icon: Bot, label: "AI Assistant", path: "/dashboard/worker/ai" },
     { icon: MessageCircle, label: "Chat", path: "/dashboard/worker/chat" },
     { icon: Bell, label: "Notifications", path: "/dashboard/worker/notifications" },
+    { icon: KeyRound, label: "2FA Security", path: "/dashboard/worker/2fa" },
     { icon: Settings, label: "Settings", path: "/dashboard/worker/settings" },
   ],
   admin: [
@@ -93,10 +112,15 @@ const roleNavItems = {
     { icon: Calendar, label: "Bookings", path: "/dashboard/admin/bookings" },
     { icon: BarChart3, label: "Analytics", path: "/dashboard/admin/analytics" },
     { icon: CreditCard, label: "Payments", path: "/dashboard/admin/payments" },
+    { icon: Banknote, label: "Withdrawals", path: "/dashboard/admin/withdrawals" },
+    { icon: Crown, label: "Subscriptions", path: "/dashboard/admin/subscriptions" },
     { icon: Tag, label: "Offers", path: "/dashboard/admin/offers" },
     { icon: IndianRupee, label: "EMI / Loans", path: "/dashboard/admin/emi" },
     { icon: Cloud, label: "Weather", path: "/dashboard/admin/weather" },
+    { icon: Bot, label: "AI Assistant", path: "/dashboard/admin/ai" },
     { icon: Bell, label: "Notifications", path: "/dashboard/admin/notifications" },
+    { icon: FileText, label: "System Logs", path: "/dashboard/admin/logs" },
+    { icon: KeyRound, label: "2FA Security", path: "/dashboard/admin/2fa" },
     { icon: Settings, label: "Settings", path: "/dashboard/admin/settings" },
   ],
 };
@@ -123,7 +147,8 @@ const DashboardLayout = ({ children, role }: DashboardLayoutProps) => {
   const navLinks = (
     <nav className="space-y-1">
       {items.map((item) => {
-        const active = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+        const isRootDashboard = item.path.split("/").length <= 3;
+        const active = location.pathname === item.path || (!isRootDashboard && location.pathname.startsWith(`${item.path}/`));
         const isBell = item.icon === Bell;
         return (
           <Link

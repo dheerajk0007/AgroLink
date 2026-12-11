@@ -10,13 +10,14 @@ const nearbySvc = require("../services/agrisakhiNearbyService");
 const searchSvc = require("../services/smartSearchParser");
 const { parseCoords } = require("../utils/geo");
 
-const ALLOWED_LANGS = ["en", "kn", "hi", "te", "ta"];
+const ALLOWED_LANGS = ["en", "kn", "hi", "te", "ta", "ml"];
 
 const detectScriptLanguage = (text, preferred = "en") => {
   if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
   if (/[\u0900-\u097F]/.test(text)) return "hi";
   if (/[\u0C00-\u0C7F]/.test(text)) return "te";
   if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+  if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
   return ALLOWED_LANGS.includes(preferred) ? preferred : "en";
 };
 

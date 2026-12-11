@@ -56,6 +56,7 @@ const WorkerGroupTasksPage = () => {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const [activeTab, setActiveTab] = useState<"browse" | "my">("browse");
+  const [myActiveTab, setMyActiveTab] = useState<"all" | "applied" | "approved" | "joined">("all");
   const [browseCategory, setBrowseCategory] = useState<GroupTaskCategory | "all">("all");
   const [viewingTask, setViewingTask] = useState<GroupTask | null>(null);
   const [completionDays, setCompletionDays] = useState("");
@@ -133,6 +134,9 @@ const WorkerGroupTasksPage = () => {
 
   const getMyParticipation = (task: GroupTask) => task.myParticipation;
   const getParticipationStatus = (task: GroupTask) => getMyParticipation(task)?.status;
+  const myFilteredTasks = myActiveTab === "all"
+    ? myTasks
+    : myTasks.filter((task) => getParticipationStatus(task) === myActiveTab);
 
   return (
     <DashboardLayout role="worker">
@@ -144,7 +148,7 @@ const WorkerGroupTasksPage = () => {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "browse" | "my")} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="browse">Browse Tasks</TabsTrigger>
             <TabsTrigger value="my">My Tasks</TabsTrigger>
@@ -153,8 +157,8 @@ const WorkerGroupTasksPage = () => {
           {/* Browse Tab */}
           <TabsContent value="browse" className="mt-4">
             <div className="flex flex-wrap items-center gap-4 mb-4">
-              <Select value={browseCategory} onValueChange={setBrowseCategory} className="w-full sm:w-48">
-                <SelectTrigger><SelectValue placeholder="All Categories" /></SelectTrigger>
+              <Select value={browseCategory} onValueChange={(v) => setBrowseCategory(v as GroupTaskCategory | "all")}>
+                <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="All Categories" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Categories</SelectItem>
                   {CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
@@ -214,9 +218,14 @@ const WorkerGroupTasksPage = () => {
                           <span className="text-muted-foreground">Posted by:</span>
                           <span className="font-medium">{task.farmerId && typeof task.farmerId === "object" ? task.farmerId.name : "Farmer"}</span>
                         </div>
-                        <Button onClick={() => applyMutation.mutate(task._id)} disabled={applyMutation.isPending || task.isFull} className="bg-emerald-600 hover:bg-emerald-700">
-                          {task.isFull ? "Full" : applyMutation.isPending ? "Applying..." : "Apply Now"}
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button variant="outline" size="sm" onClick={() => setViewingTask(task)}>
+                            Details
+                          </Button>
+                          <Button onClick={() => applyMutation.mutate(task._id)} disabled={applyMutation.isPending || task.isFull} className="bg-emerald-600 hover:bg-emerald-700">
+                            {task.isFull ? "Full" : applyMutation.isPending ? "Applying..." : "Apply Now"}
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -227,7 +236,7 @@ const WorkerGroupTasksPage = () => {
 
           {/* My Tasks Tab */}
           <TabsContent value="my" className="mt-4">
-            <Tabs value={myActiveTab} onValueChange={setMyActiveTab} className="w-full mb-4">
+            <Tabs value={myActiveTab} onValueChange={(v) => setMyActiveTab(v as "all" | "applied" | "approved" | "joined")} className="w-full mb-4">
               <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="all">All</TabsTrigger>
                 <TabsTrigger value="applied">Applied</TabsTrigger>
@@ -273,11 +282,8 @@ const WorkerGroupTasksPage = () => {
                       const status = participation?.status;
                       return (
                         <Card key={task._id} className="relative">
-                          <div className="absolute top-3 right-3">
-                            {status && <Badge className={PARTICIPANT_STATUS_COLORS[status] || "bg-muted"}>{status}</Badge>}
-                          </div>
                           <CardContent className="p-4 space-y-3">
-                            <div className="flex items-start justify-between">
+                            <div className="flex items-start justify-between gap-2">
                               <div className="flex-1">
                                 <h4 className="font-semibold text-foreground line-clamp-1">{task.title}</h4>
                                 <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{task.description}</p>
@@ -423,19 +429,67 @@ const WorkerGroupTasksPage = () => {
                 </div>
               )}
               <Separator />
-              <div className="space-y-4">
-                <h4 className="font-semibold">Submit Work Completion</h4>
-                <div className="space-y-2">
-                  <Label htmlFor="daysWorked">Days Worked</Label>
-                  <Input id="daysWorked" type="number" value={completionDays} onChange={(e) => setCompletionDays(e.target.value)} min="1" max="60" placeholder="Enter days worked" />
+              {/* Task Progress Tracking */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <h4 className="font-semibold">Task Progress</h4>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {viewingTask.workersJoined} / {viewingTask.workersNeeded} workers joined ({viewingTask.status.replace("_", " ")})
+                  </span>
                 </div>
-                <div className="flex gap-2">
-                  <Button onClick={() => { if (completionDays) submitCompletionMutation.mutate({ taskId: viewingTask._id, daysWorked: Number(completionDays) }); }} disabled={submitCompletionMutation.isPending || !completionDays} className="bg-emerald-600 hover:bg-emerald-700">
-                    {submitCompletionMutation.isPending ? "Submitting..." : "Submit Completion"}
-                  </Button>
-                  <Button variant="outline" onClick={() => { setCompletionDays(""); setViewingTask(null); }}>Cancel</Button>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-emerald-600 transition-all"
+                    style={{
+                      width: `${Math.min(100, Math.round((viewingTask.workersJoined / Math.max(1, viewingTask.workersNeeded)) * 100))}%`,
+                    }}
+                  />
                 </div>
               </div>
+
+              {/* Work with Co-workers */}
+              <div className="space-y-2">
+                <h4 className="font-semibold">Team &amp; Co-workers ({viewingTask.participants?.length || 0})</h4>
+                {!viewingTask.participants || viewingTask.participants.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No co-workers have joined this task yet.</p>
+                ) : (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {viewingTask.participants.map((p) => {
+                      const wName = p.workerId && typeof p.workerId === "object" ? p.workerId.name : "Worker";
+                      return (
+                        <div key={p._id} className="flex items-center justify-between rounded-lg border border-border p-2.5 text-xs">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
+                              {wName.charAt(0).toUpperCase()}
+                            </span>
+                            <span className="font-medium truncate">{wName}</span>
+                          </div>
+                          <Badge className={PARTICIPANT_STATUS_COLORS[p.status] || "bg-muted"}>{p.status}</Badge>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {getMyParticipation(viewingTask)?.status === "joined" && !getMyParticipation(viewingTask)?.completedAt && (
+                <>
+                  <Separator />
+                  <div className="space-y-4">
+                    <h4 className="font-semibold">Submit Work Completion</h4>
+                    <div className="space-y-2">
+                      <Label htmlFor="daysWorked">Days Worked</Label>
+                      <Input id="daysWorked" type="number" value={completionDays} onChange={(e) => setCompletionDays(e.target.value)} min="1" max="60" placeholder="Enter days worked" />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button onClick={() => { if (completionDays) submitCompletionMutation.mutate({ taskId: viewingTask._id, daysWorked: Number(completionDays) }); }} disabled={submitCompletionMutation.isPending || !completionDays} className="bg-emerald-600 hover:bg-emerald-700">
+                        {submitCompletionMutation.isPending ? "Submitting..." : "Submit Completion"}
+                      </Button>
+                      <Button variant="outline" onClick={() => { setCompletionDays(""); setViewingTask(null); }}>Cancel</Button>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           )}
           <DialogFooter>

@@ -59,6 +59,7 @@ const ASSISTANT_LANGUAGES: { code: AssistantLang; label: string }[] = [
   { code: "hi", label: "हिन्दी" },
   { code: "te", label: "తెలుగు" },
   { code: "ta", label: "தமிழ்" },
+  { code: "ml", label: "മലയാളം" },
 ];
 
 const WELCOME_MESSAGE =
@@ -254,7 +255,7 @@ export const AgriSakhiWidget = () => {
   }, []);
 
   useEffect(() => {
-    if (["en", "kn", "hi", "te", "ta"].includes(appLang)) {
+    if (["en", "kn", "hi", "te", "ta", "ml"].includes(appLang)) {
       setLang(appLang as AssistantLang);
     }
   }, [appLang]);

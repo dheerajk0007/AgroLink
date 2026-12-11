@@ -2,8 +2,6 @@
 
 A MERN-stack agricultural marketplace: farmers rent equipment, hire workers and buy seeds/fertilizers; equipment owners and workers receive and manage requests; admins oversee the platform. Everything on screen is backed by the Express API and MongoDB — there is no hard-coded demo data in the app.
 
-> See **[AUDIT_REPORT.md](AUDIT_REPORT.md)** for what was found, what was fixed, how it was verified, and the PASS / BLOCKED checklist.
-
 ## Features
 
 | Area | What works |

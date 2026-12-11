@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getErrorMessage } from "@/lib/api";
 import { estimatePrice, formatDate, formatDistance, formatINR, todayISO } from "@/lib/format";
+import { resolveListingImage } from "@/lib/listingImages";
 import { createOrder } from "@/services/orders";
 import { getActiveOffers, validateCouponApi, type CouponPreview } from "@/services/offers";
 import { equipmentAvailability } from "@/services/marketplace";
@@ -160,6 +161,19 @@ export const ListingDialog = ({ listing, onClose, canOrder }: Props) => {
           </DialogDescription>
         </DialogHeader>
 
+        <div className="overflow-hidden rounded-xl border border-border bg-muted aspect-[16/9]">
+          <img
+            src={resolveListingImage(
+              listing.type,
+              listing.name,
+              listing.category,
+              (listing.details.imageUrl as string | undefined) ||
+                (listing.type === "worker" ? (listing.details.avatar as string | undefined) : undefined)
+            )}
+            alt={listing.name}
+            className="h-full w-full object-cover"
+          />
+        </div>
         <p className="text-sm text-muted-foreground">{listing.description || listing.category}</p>
         {listing.details.skills && listing.details.skills.length > 0 && (
           <div className="flex flex-wrap gap-1">{listing.details.skills.map((s) => <Badge key={s} variant="secondary">{s}</Badge>)}</div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Loader2, Smartphone, Mail, Shield, AlertTriangle, CheckCircle2, Copy, Eye, EyeOff } from "lucide-react";
 import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import twoFactorService, { TwoFactorMethod } from "@/lib/twoFactorService";
 
@@ -34,8 +36,11 @@ const METHOD_OPTIONS: { value: TwoFactorMethod; label: string; icon: React.React
   },
 ];
 
-const TwoFactorAuth = () => {
+const TwoFactorAuth = ({ role: propRole }: { role?: "farmer" | "worker" | "owner" | "admin" } = {}) => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const { t } = useLanguage();
+  const role = propRole || ((user?.role === "equipment_owner" ? "owner" : user?.role || "farmer") as "farmer" | "worker" | "owner" | "admin");
   const [method, setMethod] = useState<TwoFactorMethod>("authenticator");
   const [step, setStep] = useState<"choose" | "setup" | "verify" | "complete">("choose");
   const [qrCode, setQrCode] = useState<string | null>(null);
@@ -112,7 +117,7 @@ const TwoFactorAuth = () => {
           <CardTitle>Choose Your 2FA Method</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <RadioGroup value={method} onValueChange={setMethod}>
+          <RadioGroup value={method} onValueChange={(v) => setMethod(v as TwoFactorMethod)}>
             {METHOD_OPTIONS.map((opt) => (
               <div key={opt.value} className="flex items-start gap-4 p-4 border rounded-lg hover:bg-accent cursor-pointer transition-colors">
                 <RadioGroupItem value={opt.value} className="mt-1" />
@@ -326,14 +331,14 @@ const TwoFactorAuth = () => {
         </CardContent>
       </Card>
 
-      <Button onClick={() => window.location.href = "/dashboard/farmer/settings"} className="w-full">
+      <Button onClick={() => navigate(`/dashboard/${role}/settings`)} className="w-full">
         Go to Settings
       </Button>
     </div>
   );
 
   return (
-    <DashboardLayout role="farmer">
+    <DashboardLayout role={role}>
       <div className="max-w-2xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold">Two-Factor Authentication</h1>

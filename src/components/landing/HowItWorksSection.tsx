@@ -1,90 +1,120 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
-import { Step3DIllustration, Step3DGrid } from "@/components/3d";
-
-const steps = [
-  {
-    step: 1,
-    stepLabel: "01",
-    title: "Sign Up & Choose Your Role",
-    description: "Register as a Farmer, Farm Worker, or Equipment Owner. Get verified and start exploring.",
-    color: "#16A34A", // Emerald
-  },
-  {
-    step: 2,
-    stepLabel: "02",
-    title: "Browse & Book",
-    description: "Farmers browse equipment, hire workers, order fertilizers. Workers list skills. Owners list machinery.",
-    color: "#2563EB", // Blue
-  },
-  {
-    step: 3,
-    stepLabel: "03",
-    title: "Track & Manage",
-    description: "Orders, hires, rentals in your dashboard. Track status, extend rentals, download CSV, leave reviews.",
-    color: "#F97316", // Orange
-  },
-  {
-    step: 4,
-    stepLabel: "04",
-    title: "Admin Oversight",
-    description: "Admins see all bookings, users, transactions in real-time. Approve listings, resolve disputes, export analytics.",
-    color: "#7C3AED", // Violet
-  },
-];
+import { BarChart3, Search, ShieldCheck, UserCheck } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const HowItWorksSection = () => {
-  return (
-    <section id="how-it-works" className="py-24 bg-gradient-to-b from-emerald-50 via-lime-50 to-background relative overflow-hidden">
-      {/* Background decorations */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-100 rounded-full blur-3xl pointer-events-none opacity-50" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-100 rounded-full blur-3xl pointer-events-none opacity-50" />
+  const { t } = useLanguage();
 
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-14">
+  const steps = [
+    {
+      step: 1,
+      stepLabel: "01",
+      title: t("landing.howItWorks.s1Title"),
+      description: t("landing.howItWorks.s1Desc"),
+      image: "/images/features/booking-field.jpg",
+      icon: UserCheck,
+      accent: "bg-emerald-600 text-white",
+    },
+    {
+      step: 2,
+      stepLabel: "02",
+      title: t("landing.howItWorks.s2Title"),
+      description: t("landing.howItWorks.s2Desc"),
+      image: "/images/equipment/mini-harvester.jpg",
+      icon: Search,
+      accent: "bg-blue-600 text-white",
+    },
+    {
+      step: 3,
+      stepLabel: "03",
+      title: t("landing.howItWorks.s3Title"),
+      description: t("landing.howItWorks.s3Desc"),
+      image: "/images/features/farm-workers.jpg",
+      icon: BarChart3,
+      accent: "bg-orange-600 text-white",
+    },
+    {
+      step: 4,
+      stepLabel: "04",
+      title: t("landing.howItWorks.s4Title"),
+      description: t("landing.howItWorks.s4Desc"),
+      image: "/images/features/farm-analytics.jpg",
+      icon: ShieldCheck,
+      accent: "bg-violet-600 text-white",
+    },
+  ];
+
+  return (
+    <section id="how-it-works" className="py-20 sm:py-24 bg-gradient-to-b from-emerald-50/80 via-lime-50/50 to-background dark:from-emerald-950/20 dark:via-background dark:to-background relative overflow-hidden">
+      {/* Background decorations */}
+      <div className="absolute top-0 right-0 w-[420px] h-[420px] bg-emerald-200/30 dark:bg-emerald-900/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[360px] h-[360px] bg-violet-200/25 dark:bg-violet-900/15 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="container mx-auto px-4 sm:px-6 relative z-10">
+        <div className="text-center mb-12 sm:mb-14">
           <motion.span
             initial={{ opacity: 0, y: -10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-emerald-700 text-sm font-semibold uppercase tracking-wider"
+            className="text-primary text-xs sm:text-sm font-semibold uppercase tracking-widest"
           >
-            How It Works
+            {t("landing.howItWorks.tag")}
           </motion.span>
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="text-3xl md:text-4xl font-bold mt-3 text-foreground"
+            transition={{ delay: 0.08 }}
+            className="font-sora text-3xl md:text-4xl font-bold mt-3 mb-3 text-foreground"
           >
-            From Signup to Harvest in 4 Steps
+            {t("landing.howItWorks.title")}
           </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.14 }}
+            className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base"
+          >
+            {t("landing.howItWorks.subtitle")}
+          </motion.p>
         </div>
 
-        <Step3DGrid
-          steps={steps}
-          className="relative"
-        />
-
-        {/* Connecting arrows between steps - desktop only */}
-        <div className="hidden lg:flex lg:justify-between lg:items-center px-4 mt-8 pointer-events-none">
-          {[1, 2, 3].map((i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scaleX: 0 }}
-              whileInView={{ opacity: 1, scaleX: 1 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ delay: 0.5 + i * 0.2, duration: 0.5 }}
-              className="w-16 h-0.5 bg-gradient-to-r from-emerald-400 to-violet-400 relative overflow-hidden"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {steps.map((s, idx) => (
+            <motion.article
+              key={s.step}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="group h-full overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg flex flex-col"
             >
-              <motion.div
-                className="absolute right-0 top-0 w-4 h-full bg-white/80"
-                animate={{ x: [-20, 20] }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-              />
-            </motion.div>
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                <img
+                  src={s.image}
+                  alt={s.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-0.5 font-sora text-xs font-extrabold text-foreground shadow-sm backdrop-blur-sm">
+                  {s.stepLabel}
+                </span>
+                <span
+                  className={`absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-xl shadow-md ${s.accent}`}
+                  aria-hidden="true"
+                >
+                  <s.icon className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-5 text-center">
+                <h3 className="font-sora font-semibold text-base text-foreground">{s.title}</h3>
+                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{s.description}</p>
+              </div>
+            </motion.article>
           ))}
         </div>
       </div>

@@ -77,7 +77,6 @@ const subscriptionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-subscriptionSchema.index({ userId: 1 });
 subscriptionSchema.index({ planType: 1 });
 subscriptionSchema.index({ paymentStatus: 1 });
 subscriptionSchema.index({ validUntil: 1 });

@@ -4,6 +4,7 @@ const LANG_NAMES = {
   hi: "Hindi (हिन्दी)",
   te: "Telugu (తెలుగు)",
   ta: "Tamil (தமிழ்)",
+  ml: "Malayalam (മലയാളം)",
 };
 
 const BASE_SYSTEM_INSTRUCTION = `You are AgriSakhi, a friendly, intelligent agricultural assistant helping farmers.
@@ -80,7 +81,7 @@ const getProviderConfig = () => {
       configured: true,
       provider: "groq",
       baseUrl: "https://api.groq.com/openai/v1",
-      model: cleanEnvVal(process.env.GROQ_MODEL) || "llama-3.3-70b-versatile",
+      model: cleanEnvVal(process.env.GROQ_MODEL) || "qwen/qwen3.8-27b",
       apiKey: groqKey,
     };
   }
@@ -275,24 +276,46 @@ const callOpenAICompatible = async (cfg, systemPrompt, history, message) => {
     { role: "user", content: message },
   ];
 
-  const json = await callWithTimeout(
-    url,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
-      },
-      body: JSON.stringify({ model: cfg.model, messages, temperature: 0.4, max_tokens: 700 }),
-    },
-    cfg.provider
-  );
+  const candidateModels =
+    cfg.provider === "groq"
+      ? [...new Set([cfg.model, "qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"])]
+      : [cfg.model];
 
-  const text = String(json?.choices?.[0]?.message?.content || "").trim();
-  if (!text) {
-    throw new AiProviderError(502, "AI_EMPTY_RESPONSE", "AgriSakhi received an empty reply from the AI service. Please try rephrasing your question.");
+  let lastError = null;
+  for (const modelName of candidateModels) {
+    try {
+      const json = await callWithTimeout(
+        url,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
+          },
+          body: JSON.stringify({ model: modelName, messages, temperature: 0.4, max_tokens: 1000 }),
+        },
+        cfg.provider
+      );
+
+      const rawText = String(json?.choices?.[0]?.message?.content || "");
+      const text = rawText.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+      if (!text) {
+        throw new AiProviderError(
+          502,
+          "AI_EMPTY_RESPONSE",
+          "AgriSakhi received an empty reply from the AI service. Please try rephrasing your question."
+        );
+      }
+      return { text, modelUsed: modelName };
+    } catch (err) {
+      lastError = err;
+      const retryable =
+        err instanceof AiProviderError &&
+        (err.code === "AI_UNAVAILABLE" || err.code === "AI_EMPTY_RESPONSE");
+      if (!retryable) throw err;
+    }
   }
-  return text;
+  throw lastError;
 };
 
 const callOllama = async (cfg, systemPrompt, history, message) => {
@@ -350,7 +373,9 @@ const generateReply = async ({
   } else if (cfg.provider === "ollama") {
     text = await callOllama(cfg, systemPrompt, cleanHistory, message);
   } else {
-    text = await callOpenAICompatible(cfg, systemPrompt, cleanHistory, message);
+    const res = await callOpenAICompatible(cfg, systemPrompt, cleanHistory, message);
+    text = res.text;
+    modelUsed = res.modelUsed;
   }
 
   return {
@@ -416,26 +441,38 @@ const transcribeWithWhisperApi = async (cfg, audioBase64, mimeType, language) =>
   const cleanMime = String(mimeType || "audio/webm").split(";")[0].trim() || "audio/webm";
   const ext = cleanMime.includes("mp4") ? "m4a" : cleanMime.includes("ogg") ? "ogg" : cleanMime.includes("wav") ? "wav" : "webm";
   const buf = Buffer.from(audioBase64, "base64");
-  const form = new FormData();
-  form.append("file", new Blob([buf], { type: cleanMime }), `voice.${ext}`);
-  form.append("model", cfg.provider === "groq" ? "whisper-large-v3-turbo" : "whisper-1");
-  if (LANG_NAMES[language]) form.append("language", language);
+  const candidateModels = cfg.provider === "groq" ? ["whisper-large-v3-turbo", "whisper-large-v3"] : ["whisper-1"];
 
-  const json = await callWithTimeout(
-    `${cfg.baseUrl}/audio/transcriptions`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${cfg.apiKey}` },
-      body: form,
-    },
-    cfg.provider
-  );
+  let lastError = null;
+  for (const modelName of candidateModels) {
+    try {
+      const form = new FormData();
+      form.append("file", new Blob([buf], { type: cleanMime }), `voice.${ext}`);
+      form.append("model", modelName);
+      if (LANG_NAMES[language]) form.append("language", language);
 
-  const text = String(json?.text || "").trim();
-  if (!text) {
-    throw new AiProviderError(422, "NO_SPEECH", "No speech detected. Please speak clearly into your microphone and try again.");
+      const json = await callWithTimeout(
+        `${cfg.baseUrl}/audio/transcriptions`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${cfg.apiKey}` },
+          body: form,
+        },
+        cfg.provider
+      );
+
+      const text = String(json?.text || "").trim();
+      if (!text) {
+        throw new AiProviderError(422, "NO_SPEECH", "No speech detected. Please speak clearly into your microphone and try again.");
+      }
+      return { transcript: text, provider: cfg.provider, model: modelName };
+    } catch (err) {
+      lastError = err;
+      const retryable = err instanceof AiProviderError && err.code === "AI_UNAVAILABLE";
+      if (!retryable) throw err;
+    }
   }
-  return { transcript: text, provider: cfg.provider, model: "whisper" };
+  throw lastError;
 };
 
 const transcribeAudio = async ({ audioBase64, mimeType = "audio/webm", language = "en" }) => {

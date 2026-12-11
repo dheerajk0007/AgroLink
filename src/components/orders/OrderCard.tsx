@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { CalendarDays, MapPin, Package, Phone, User } from "lucide-react";
+import { CalendarDays, MapPin, MessageSquare, Package, Phone, User } from "lucide-react";
 import { StatusBadge, TestModeBadge } from "@/components/common/StateViews";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDate, formatINR } from "@/lib/format";
+import { resolveListingImage } from "@/lib/listingImages";
 import type { Order } from "@/types/api";
 
 interface Props {
@@ -12,8 +14,6 @@ interface Props {
   actions?: ReactNode;
   detailsHref?: string;
 }
-
-const TYPE_EMOJI: Record<string, string> = { equipment: "🚜", worker: "👨‍🌾", seed: "🌱", fertilizer: "🧪" };
 
 export const OrderCard = ({ order, perspective, actions, detailsHref }: Props) => {
   const { t } = useLanguage();
@@ -30,7 +30,12 @@ export const OrderCard = ({ order, perspective, actions, detailsHref }: Props) =
       <div className="agro-card-body">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-secondary text-2xl" aria-hidden="true">{TYPE_EMOJI[order.type]}</span>
+            <img
+              src={resolveListingImage(order.type, order.itemName)}
+              alt={order.itemName || order.type}
+              loading="lazy"
+              className="h-12 w-12 shrink-0 rounded-xl object-cover border border-border/60 bg-secondary"
+            />
             <div className="min-w-0">
               <h3 className="agro-card-title">{detailsHref ? <Link to={detailsHref} className="hover:underline">{order.itemName || t(`app.types.${order.type}`)}</Link> : order.itemName}</h3>
               <p className="agro-card-meta">{t(`app.types.${order.type}`)} · #{order.id.slice(-6).toUpperCase()}</p>
@@ -56,7 +61,21 @@ export const OrderCard = ({ order, perspective, actions, detailsHref }: Props) =
           <p className="text-xs text-muted-foreground">{t("app.orders.total")}</p>
           <p className="agro-price">{formatINR(order.totalPrice, { decimals: true })}</p>
         </div>
-        <div className="flex flex-wrap justify-end gap-2">{actions}</div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button asChild size="sm" variant="outline" className="h-8 gap-1.5 text-xs text-emerald-700 border-emerald-500/30 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30">
+            <a
+              href={`https://wa.me/${other?.phone ? other.phone.replace(/\D/g, "") : ""}?text=${encodeURIComponent(
+                `AgroLink Booking Update #${order.id.slice(-6).toUpperCase()}: ${order.itemName || order.type} (${order.status}) on ${when} · Total ${formatINR(order.totalPrice)}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              <span>WhatsApp</span>
+            </a>
+          </Button>
+          {actions}
+        </div>
       </div>
     </article>
   );

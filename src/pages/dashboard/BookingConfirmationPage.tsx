@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, RowsSkeleton, StatusBadge } from "@/components/
 import { PayButton } from "@/components/payments/PaymentFlow";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDate, formatINR } from "@/lib/format";
+import { resolveListingImage } from "@/lib/listingImages";
 import { getOrder } from "@/services/orders";
 
 // Shows the REAL state of an order straight from the server. A pending request is never presented as confirmed
@@ -32,8 +33,17 @@ const BookingConfirmationPage = () => {
               <h2 className="mt-3 text-2xl font-bold text-foreground">{confirmed ? t("app.booking.confirmedTitle") : t("app.booking.requestedTitle")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{confirmed ? t("app.booking.confirmedHint") : t("app.booking.requestedHint")}</p>
               <div className="my-5 w-full space-y-2 rounded-lg bg-secondary p-4 text-left text-sm">
-                <p className="font-semibold text-foreground">{o.itemName}</p>
-                <p className="text-muted-foreground">{o.type === "seed" || o.type === "fertilizer" ? t("app.orders.qty", { n: o.quantity }) : `${formatDate(o.startDate)}${o.endDate && o.endDate !== o.startDate ? ` – ${formatDate(o.endDate)}` : ""}`}</p>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={resolveListingImage(o.type, o.itemName)}
+                    alt={o.itemName}
+                    className="h-12 w-12 shrink-0 rounded-lg object-cover border border-border/60"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground truncate">{o.itemName}</p>
+                    <p className="text-muted-foreground">{o.type === "seed" || o.type === "fertilizer" ? t("app.orders.qty", { n: o.quantity }) : `${formatDate(o.startDate)}${o.endDate && o.endDate !== o.startDate ? ` – ${formatDate(o.endDate)}` : ""}`}</p>
+                  </div>
+                </div>
                 <div className="flex items-center gap-2"><StatusBadge status={o.status} /><StatusBadge status={o.paymentStatus} /></div>
                 {o.couponCode && (
                   <p className="text-xs font-medium text-emerald-600">

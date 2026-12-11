@@ -27,16 +27,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import api, { getErrorMessage } from "@/lib/api";
+import { getAssistantStatus, type AssistantLang } from "@/services/assistant";
 import { toast } from "sonner";
 
 interface AssistantResponse {
   query: string;
-  language: "en" | "kn";
+  language: AssistantLang;
   topic: string;
   answer: string;
+  provider?: string;
+  model?: string;
   relatedTopics: string[];
   disclaimer: string;
 }
+
+const AI_LANG_OPTIONS: { code: AssistantLang; label: string }[] = [
+  { code: "en", label: "English" },
+  { code: "kn", label: "ಕನ್ನಡ" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "te", label: "తెలుగు" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "ml", label: "മലയാളം" },
+];
 
 interface CropRecommendation {
   name: string;
@@ -92,9 +104,16 @@ export const AiAssistantPage = ({ role: initialRole }: { role?: "farmer" | "work
   const [activeTab, setActiveTab] = useState<"chat" | "crop" | "market">("chat");
 
   // Chat State
-  const [chatLanguage, setChatLanguage] = useState<"en" | "kn">("en");
+  const [chatLanguage, setChatLanguage] = useState<AssistantLang>("en");
   const [query, setQuery] = useState("");
   const [chatHistory, setChatHistory] = useState<AssistantResponse[]>([]);
+
+  const statusQuery = useQuery({
+    queryKey: ["agrisakhi-status"],
+    queryFn: getAssistantStatus,
+    staleTime: 30_000,
+    retry: 1,
+  });
 
   // Crop Recommendation Form State
   const [soilType, setSoilType] = useState("red_loam");
@@ -108,7 +127,14 @@ export const AiAssistantPage = ({ role: initialRole }: { role?: "farmer" | "work
   // Chat Mutation
   const chatMutation = useMutation({
     mutationFn: async (q: string) => {
-      const res = await api.post("/ai/assistant", { query: q, language: chatLanguage });
+      const history = chatHistory
+        .slice(0, 6)
+        .reverse()
+        .flatMap((item) => [
+          { role: "user" as const, text: item.query },
+          { role: "assistant" as const, text: item.answer },
+        ]);
+      const res = await api.post("/ai/assistant", { query: q, language: chatLanguage, history });
       return res.data.data as AssistantResponse;
     },
     onSuccess: (data) => {
@@ -199,29 +225,31 @@ export const AiAssistantPage = ({ role: initialRole }: { role?: "farmer" | "work
                 </div>
               </div>
 
-              {/* Language Switcher */}
-              <div className="flex items-center gap-2">
+              {/* Language Switcher & Live AI Status */}
+              <div className="flex flex-wrap items-center gap-2">
+                {statusQuery.data && (
+                  <Badge
+                    variant={statusQuery.data.aiConfigured ? "secondary" : "destructive"}
+                    className="text-[11px] font-medium"
+                  >
+                    {statusQuery.data.aiConfigured
+                      ? `AI Online · ${statusQuery.data.provider}`
+                      : "AI Disconnected"}
+                  </Badge>
+                )}
                 <span className="text-xs font-medium text-muted-foreground">Language:</span>
-                <div className="flex rounded-lg border border-border p-0.5 bg-muted">
-                  <button
-                    type="button"
-                    onClick={() => setChatLanguage("en")}
-                    className={`px-2.5 py-1 text-xs rounded-md font-semibold transition-colors ${
-                      chatLanguage === "en" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-                    }`}
-                  >
-                    English
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setChatLanguage("kn")}
-                    className={`px-2.5 py-1 text-xs rounded-md font-semibold transition-colors ${
-                      chatLanguage === "kn" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-                    }`}
-                  >
-                    ಕನ್ನಡ (Kannada)
-                  </button>
-                </div>
+                <Select value={chatLanguage} onValueChange={(v) => setChatLanguage(v as AssistantLang)}>
+                  <SelectTrigger className="h-8 w-32 text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AI_LANG_OPTIONS.map((l) => (
+                      <SelectItem key={l.code} value={l.code}>
+                        {l.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
 
@@ -281,7 +309,7 @@ export const AiAssistantPage = ({ role: initialRole }: { role?: "farmer" | "work
                     <span>{item.topic}</span>
                   </h4>
                   <Badge variant="outline" className="capitalize text-xs">
-                    {item.language === "kn" ? "ಕನ್ನಡ" : "English"}
+                    {AI_LANG_OPTIONS.find((l) => l.code === item.language)?.label || item.language}
                   </Badge>
                 </div>
 

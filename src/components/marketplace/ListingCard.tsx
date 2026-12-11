@@ -1,16 +1,12 @@
-import { lazy, Suspense, useState } from "react";
-import { Box, Heart, MapPin, Navigation, RotateCw, Scale, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Heart, MapPin, Maximize2, Navigation, RotateCw, Scale, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatDistance, formatINR } from "@/lib/format";
+import { resolveListingImage } from "@/lib/listingImages";
 import type { Listing } from "@/types/api";
-
-// The 3D viewer (three.js) is large, so it is only downloaded when someone actually opens a preview.
-const Equipment3DViewer = lazy(() => import("@/components/equipment/Equipment3DViewer"));
-
-const TYPE_EMOJI: Record<Listing["type"], string> = { equipment: "🚜", worker: "👨‍🌾", seed: "🌱", fertilizer: "🧪" };
 
 const specRows = (l: Listing): [string, string][] => {
   const d = l.details;
@@ -38,7 +34,7 @@ interface ListingCardProps {
   onToggleCompare?: (l: Listing) => void;
 }
 
-// One card for equipment, workers, seeds and fertilizers. Flip it for specifications; equipment also has a 3D preview.
+// One card for equipment, workers, seeds and fertilizers. Flip it for specifications or inspect its full-size photo.
 export const ListingCard = ({
   listing,
   onOpen,
@@ -53,11 +49,19 @@ export const ListingCard = ({
 }: ListingCardProps) => {
   const { t } = useLanguage();
   const [flipped, setFlipped] = useState(false);
-  const [show3d, setShow3d] = useState(false);
+  const [showPhoto, setShowPhoto] = useState(false);
   const discount = Number(listing.details.discount || 0);
   const unavailable = !listing.available;
-  const emoji = (listing.details.imageEmoji as string) || TYPE_EMOJI[listing.type];
-  const imageUrl = listing.details.imageUrl as string | undefined;
+  const fallbackImg = resolveListingImage(listing.type, listing.name, listing.category);
+  const preferredImg =
+    (listing.details.imageUrl as string | undefined) ||
+    (listing.type === "worker" ? (listing.details.avatar as string | undefined) : undefined);
+  const resolvedImg = resolveListingImage(listing.type, listing.name, listing.category, preferredImg);
+  const [imgSrc, setImgSrc] = useState(resolvedImg);
+
+  useEffect(() => {
+    setImgSrc(resolvedImg);
+  }, [resolvedImg]);
   const distance = formatDistance(listing.distanceKm);
   const finalPrice = Math.round(listing.price * (1 - discount / 100) * 100) / 100;
   const rows = specRows(listing);
@@ -91,7 +95,15 @@ export const ListingCard = ({
       ) : (
         <>
           <div className="agro-card-media relative">
-            {imageUrl ? <img src={imageUrl} alt={listing.name} loading="lazy" /> : <span aria-hidden="true">{emoji}</span>}
+            <img
+              src={imgSrc}
+              alt={listing.name}
+              loading="lazy"
+              onError={() => {
+                if (imgSrc !== fallbackImg) setImgSrc(fallbackImg);
+              }}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
             <Badge className="absolute left-3 top-3 capitalize">{t(`app.types.${listing.type}`)}</Badge>
             
             <div className="absolute right-3 top-3 flex items-center gap-1.5 z-10">
@@ -128,11 +140,9 @@ export const ListingCard = ({
                   <Scale className="h-4 w-4" />
                 </Button>
               )}
-              {listing.type === "equipment" && (
-                <Button size="icon" variant="secondary" className="h-8 w-8" aria-label={t("app.card.preview3d")} onClick={() => setShow3d(true)}>
-                  <Box className="h-4 w-4" />
-                </Button>
-              )}
+              <Button size="icon" variant="secondary" className="h-8 w-8" aria-label="View full photo" onClick={() => setShowPhoto(true)}>
+                <Maximize2 className="h-4 w-4" />
+              </Button>
               <Button size="icon" variant="secondary" className="h-8 w-8" aria-label={t("app.card.flip")} onClick={() => setFlipped(true)}>
                 <RotateCw className="h-4 w-4" />
               </Button>
@@ -186,21 +196,26 @@ export const ListingCard = ({
         </div>
       </div>
 
-      {listing.type === "equipment" && (
-        <Dialog open={show3d} onOpenChange={setShow3d}>
-          <DialogContent className="max-w-xl">
-            <DialogHeader>
-              <DialogTitle>{listing.name}</DialogTitle>
-            </DialogHeader>
-            {show3d && (
-              <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-muted" />}>
-                <Equipment3DViewer category={listing.category} />
-              </Suspense>
-            )}
-            <p className="text-xs text-muted-foreground">{t("app.card.dragToRotate")}</p>
-          </DialogContent>
-        </Dialog>
-      )}
+      <Dialog open={showPhoto} onOpenChange={setShowPhoto}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{listing.name}</DialogTitle>
+          </DialogHeader>
+          <div className="overflow-hidden rounded-xl border border-border bg-muted aspect-[16/10]">
+            <img src={imgSrc} alt={listing.name} className="h-full w-full object-cover" />
+          </div>
+          {rows.length > 0 && (
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {rows.map(([k, v]) => (
+                <div key={k} className="rounded-lg bg-muted/60 px-3 py-2 flex justify-between gap-2">
+                  <span className="text-muted-foreground">{t(k)}</span>
+                  <span className="font-semibold text-foreground">{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </article>
   );
 };

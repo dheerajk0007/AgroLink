@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import subscriptionService, { Plan, PlanType, BillingCycle, Subscription } from "@/lib/subscription";
 
@@ -40,8 +41,10 @@ const PLAN_FEATURES: Record<PlanType, string[]> = {
   ],
 };
 
-const SubscriptionPage = () => {
+const SubscriptionPage = ({ role: propRole }: { role?: "farmer" | "worker" | "owner" | "admin" } = {}) => {
+  const { user } = useAuth();
   const { t } = useLanguage();
+  const role = propRole || ((user?.role === "equipment_owner" ? "owner" : user?.role || "farmer") as "farmer" | "worker" | "owner" | "admin");
   const [plans, setPlans] = useState<Plan[]>([]);
   const [currentSubscription, setCurrentSubscription] = useState<Subscription | null>(null);
   const [loading, setLoading] = useState(true);
@@ -159,7 +162,7 @@ const SubscriptionPage = () => {
 
   if (loading) {
     return (
-      <DashboardLayout role="farmer">
+      <DashboardLayout role={role}>
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -168,7 +171,7 @@ const SubscriptionPage = () => {
   }
 
   return (
-    <DashboardLayout role="farmer">
+    <DashboardLayout role={role}>
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold">Subscription & Plans</h1>
@@ -281,7 +284,7 @@ const SubscriptionPage = () => {
             <CardTitle className="text-base">Billing Cycle</CardTitle>
           </CardHeader>
           <CardContent>
-            <RadioGroup value={billingCycle} onValueChange={setBillingCycle} className="flex flex-wrap gap-4">
+            <RadioGroup value={billingCycle} onValueChange={(v) => setBillingCycle(v as BillingCycle)} className="flex flex-wrap gap-4">
               {BILLING_CYCLES.map((cycle) => (
                 <div key={cycle.value} className="flex items-center gap-2">
                   <RadioGroupItem value={cycle.value} className="mt-0.5" />

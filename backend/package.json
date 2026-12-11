@@ -7,7 +7,6 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
-    "seed:all": "node scripts/seedAll.js",
     "seed:admin": "node scripts/createAdmin.js",
     "test": "cross-env NODE_ENV=test jest --runInBand --forceExit"
   },

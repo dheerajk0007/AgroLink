@@ -2,7 +2,7 @@ import api from "@/lib/api";
 import { unwrap } from "./http";
 import type { Listing } from "@/types/api";
 
-export type AssistantLang = "en" | "kn" | "hi" | "te" | "ta";
+export type AssistantLang = "en" | "kn" | "hi" | "te" | "ta" | "ml";
 
 export interface AssistantStatus {
   online: boolean;

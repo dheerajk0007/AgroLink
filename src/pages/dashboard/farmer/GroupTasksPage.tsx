@@ -56,7 +56,7 @@ const PARTICIPANT_STATUS_COLORS: Record<string, string> = {
 const GroupTasksPage = () => {
   const { t } = useLanguage();
   const qc = useQueryClient();
-  const [activeTab, setActiveTab] = useState<GroupTaskStatus>("all");
+  const [activeTab, setActiveTab] = useState<GroupTaskStatus | "all">("all");
   const [createOpen, setCreateOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<GroupTask | null>(null);
   const [viewingTask, setViewingTask] = useState<GroupTask | null>(null);
@@ -91,7 +91,7 @@ const GroupTasksPage = () => {
 
   // Mutations
   const createMutation = useMutation({
-    mutationFn: (payload: typeof formData) => groupTaskService.create(payload),
+    mutationFn: (payload: Parameters<typeof groupTaskService.create>[0]) => groupTaskService.create(payload),
     onSuccess: () => {
       toast.success("Group task created successfully");
       setCreateOpen(false);
@@ -282,8 +282,8 @@ const GroupTasksPage = () => {
         </div>
 
         {/* Status Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-8">
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as GroupTaskStatus | "all")} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 h-auto gap-1">
             {statusTabs.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value}>{tab.label}</TabsTrigger>
             ))}
@@ -521,7 +521,7 @@ const GroupTasksPage = () => {
                   <div><span className="text-muted-foreground">Time:</span> <span className="ml-2">{viewingTask.startTime} - {viewingTask.endTime}</span></div>
                   <div><span className="text-muted-foreground">Workers:</span> <span className="ml-2">{viewingTask.workersJoined}/{viewingTask.workersNeeded}</span></div>
                   <div><span className="text-muted-foreground">Payment:</span> <span className="ml-2">{formatINR(viewingTask.paymentAmount)}/{viewingTask.paymentType.replace("_", " ")}</span></div>
-                  <div><span className="text-muted-foreground">Status:</span> <Badge className={STATUS_COLORS[viewingTask.status] || "bg-muted"} ml-2>{viewingTask.status.replace("_", " ")}</Badge></div>
+                  <div><span className="text-muted-foreground">Status:</span> <Badge className={`${STATUS_COLORS[viewingTask.status] || "bg-muted"} ml-2`}>{viewingTask.status.replace("_", " ")}</Badge></div>
                 </div>
                 <Separator />
                 <div className="space-y-2">
@@ -555,12 +555,15 @@ const GroupTasksPage = () => {
                         </div>
                         <div className="flex items-center gap-3">
                           <Badge className={PARTICIPANT_STATUS_COLORS[p.status] || "bg-muted"}>{p.status}</Badge>
-                          {p.status === "applied" && (
-                            <>
-                              <Button size="sm" variant="outline" onClick={() => approveWorkerMutation.mutate({ taskId: viewingTask._id, workerId: p.workerId })} disabled={approveWorkerMutation.isPending}><CheckCircle2 className="h-3 w-3 mr-1" /> Approve</Button>
-                              <Button size="sm" variant="outline" onClick={() => { const reason = prompt("Rejection reason:"); if (reason) rejectWorkerMutation.mutate({ taskId: viewingTask._id, workerId: p.workerId, reason }); }}><X className="h-3 w-3 mr-1" /> Reject</Button>
-                            </>
-                          )}
+                          {p.status === "applied" && (() => {
+                            const workerId = typeof p.workerId === "object" ? p.workerId._id : p.workerId;
+                            return (
+                              <>
+                                <Button size="sm" variant="outline" onClick={() => approveWorkerMutation.mutate({ taskId: viewingTask._id, workerId })} disabled={approveWorkerMutation.isPending}><CheckCircle2 className="h-3 w-3 mr-1" /> Approve</Button>
+                                <Button size="sm" variant="outline" onClick={() => { const reason = prompt("Rejection reason:"); if (reason) rejectWorkerMutation.mutate({ taskId: viewingTask._id, workerId, reason }); }}><X className="h-3 w-3 mr-1" /> Reject</Button>
+                              </>
+                            );
+                          })()}
                         </div>
                       </Card>
                     ))}

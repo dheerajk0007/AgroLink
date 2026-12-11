@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useNotifications } from "@/contexts/NotificationsContext";
 import { formatDate, formatINR } from "@/lib/format";
+import { resolveListingImage } from "@/lib/listingImages";
 import { myOrders } from "@/services/orders";
 import { myPayments } from "@/services/payments";
 import { searchListings } from "@/services/marketplace";
@@ -143,8 +144,15 @@ const FarmerDashboard = () => {
                   <div key={w.id} className="agro-card p-4 flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-semibold text-sm line-clamp-1">{w.name}</h4>
-                        <div className="flex items-center gap-1 text-xs text-amber-500 font-medium">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <img
+                            src={resolveListingImage("worker", w.name, w.category, w.details?.avatar as string | undefined)}
+                            alt={w.name}
+                            className="h-9 w-9 shrink-0 rounded-full object-cover border border-border"
+                          />
+                          <h4 className="font-semibold text-sm line-clamp-1">{w.name}</h4>
+                        </div>
+                        <div className="flex items-center gap-1 text-xs text-amber-500 font-medium shrink-0">
                           <Star className="h-3.5 w-3.5 fill-amber-500" />
                           <span>{w.rating ? w.rating.toFixed(1) : "4.8"}</span>
                         </div>

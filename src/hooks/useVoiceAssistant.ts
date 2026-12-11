@@ -8,6 +8,7 @@ export const VOICE_LOCALE_MAP: Record<AssistantLang, string> = {
   hi: "hi-IN",
   te: "te-IN",
   ta: "ta-IN",
+  ml: "ml-IN",
 };
 
 const LANG_DISPLAY_NAMES: Record<AssistantLang, string> = {
@@ -16,6 +17,7 @@ const LANG_DISPLAY_NAMES: Record<AssistantLang, string> = {
   hi: "Hindi",
   te: "Telugu",
   ta: "Tamil",
+  ml: "Malayalam",
 };
 
 interface SpeechRecognitionAlternativeLike {

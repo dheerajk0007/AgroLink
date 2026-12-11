@@ -2,22 +2,32 @@ const asyncHandler = require("../utils/asyncHandler");
 const aiService = require("../services/aiService");
 
 // 1. AI Farming Assistant (Delegates to configured real LLM via aiService)
+const SUPPORTED_AI_LANGS = ["en", "kn", "hi", "te", "ta", "ml"];
+const detectLang = (query, requested) => {
+  if (/[\u0C80-\u0CFF]/.test(query)) return "kn";
+  if (/[\u0900-\u097F]/.test(query)) return "hi";
+  if (/[\u0C00-\u0C7F]/.test(query)) return "te";
+  if (/[\u0B80-\u0BFF]/.test(query)) return "ta";
+  if (/[\u0D00-\u0D7F]/.test(query)) return "ml";
+  return SUPPORTED_AI_LANGS.includes(requested) ? requested : "en";
+};
+
 const assistantChat = asyncHandler(async (req, res) => {
   const query = String(req.body.query || "").trim();
   const requestedLang = String(req.body.language || "en").toLowerCase();
+  const history = Array.isArray(req.body.history) ? req.body.history : [];
 
   if (!query) {
     return res.status(400).json({ success: false, message: "Query cannot be empty" });
   }
 
-  const containsKannada = /[\u0C80-\u0CFF]/.test(query);
-  const language = containsKannada ? "kn" : requestedLang === "kn" ? "kn" : "en";
+  const language = detectLang(query, requestedLang);
 
   const reply = await aiService.generateReply({
     message: query,
     language,
     user: req.user,
-    history: [],
+    history,
   });
 
   res.status(200).json({
@@ -28,6 +38,7 @@ const assistantChat = asyncHandler(async (req, res) => {
       topic: "AgriSakhi AI Advice",
       answer: reply.text,
       provider: reply.provider,
+      model: reply.model,
       relatedTopics: [],
       disclaimer:
         language === "kn"

@@ -12,6 +12,7 @@ import { ReviewDialog } from "@/components/orders/ReviewDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getErrorMessage } from "@/lib/api";
 import { formatDate, formatDateTime, formatINR } from "@/lib/format";
+import { resolveListingImage } from "@/lib/listingImages";
 import { getOrder, setOrderStatus } from "@/services/orders";
 import { downloadInvoice } from "@/services/payments";
 
@@ -37,6 +38,9 @@ const RentalDetailPage = () => {
       {query.isError ? <ErrorState error={query.error} onRetry={() => void query.refetch()} /> : !o ? <RowsSkeleton rows={3} /> : (
         <div className="mx-auto grid max-w-4xl gap-4 md:grid-cols-3">
           <section className="agro-card md:col-span-2">
+            <div className="agro-card-media h-44 sm:h-52">
+              <img src={resolveListingImage(o.type, o.itemName)} alt={o.itemName} className="h-full w-full object-cover" />
+            </div>
             <div className="agro-card-body">
               <div className="flex items-start justify-between gap-3">
                 <div><h2 className="text-xl font-bold text-foreground">{o.itemName}</h2><p className="agro-card-meta">{t(`app.types.${o.type}`)} · #{o.id.slice(-6).toUpperCase()}</p></div>

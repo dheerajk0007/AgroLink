@@ -1,0 +1,70 @@
+# Vercel Ignore File
+# Files and directories to ignore during deployment
+
+# Development files
+.git
+.gitignore
+README.md
+CHANGELOG.md
+LICENSE
+
+# IDE and editor files
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+
+# Build outputs (will be generated during build)
+dist
+dist-ssr
+*.local
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Test files
+coverage
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# TypeScript
+*.tsbuildinfo
+
+# Misc
+*.pem
+.vercel
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Scripts
+scripts/
+*.sh
+*.bat
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Backend (separate deployment)
+backend/
+!backend/package.json

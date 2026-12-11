@@ -69,7 +69,10 @@ import AdminAnalyticsPage from "./pages/dashboard/admin/AdminAnalyticsPage";
 import AdminPaymentsPage from "./pages/dashboard/admin/AdminPaymentsPage";
 import AdminOffersPage from "./pages/dashboard/admin/AdminOffersPage";
 import AdminEMIPage from "./pages/dashboard/admin/AdminEMIPage";
+import AdminWithdrawalsPage from "./pages/dashboard/admin/AdminWithdrawalsPage";
+import AdminSubscriptionsPage from "./pages/dashboard/admin/AdminSubscriptionsPage";
 import AdminNotificationsPage from "./pages/dashboard/admin/AdminNotificationsPage";
+import AdminSystemLogsPage from "./pages/dashboard/admin/AdminSystemLogsPage";
 import AdminSettingsPage from "./pages/dashboard/admin/AdminSettingsPage";
 
 const queryClient = new QueryClient({
@@ -150,6 +153,8 @@ const App = () => (
                         <Route path="/dashboard/worker/earnings" element={guard(["worker"], <EarningsPage />)} />
                         <Route path="/dashboard/worker/withdraw" element={guard(["worker"], <WithdrawEarningsPage />)} />
                         <Route path="/dashboard/worker/group-tasks" element={guard(["worker"], <WorkerGroupTasksPage />)} />
+                        <Route path="/dashboard/worker/subscription" element={guard(["worker"], <SubscriptionPage role="worker" />)} />
+                        <Route path="/dashboard/worker/2fa" element={guard(["worker"], <TwoFactorAuth role="worker" />)} />
                         <Route path="/dashboard/worker/chat" element={guard(["worker"], <WorkerChatPage />)} />
                         <Route path="/dashboard/worker/notifications" element={guard(["worker"], <WorkerNotificationsPage />)} />
                         <Route path="/dashboard/worker/settings" element={guard(["worker"], <WorkerSettingsPage />)} />
@@ -161,6 +166,8 @@ const App = () => (
                         <Route path="/dashboard/owner/sell-products" element={guard(["equipment_owner"], <OwnerSellProductsPage />)} />
                         <Route path="/dashboard/owner/rentals" element={guard(["equipment_owner"], <OwnerRentalsPage />)} />
                         <Route path="/dashboard/owner/earnings" element={guard(["equipment_owner"], <OwnerEarningsPage />)} />
+                        <Route path="/dashboard/owner/subscription" element={guard(["equipment_owner"], <SubscriptionPage role="owner" />)} />
+                        <Route path="/dashboard/owner/2fa" element={guard(["equipment_owner"], <TwoFactorAuth role="owner" />)} />
                         <Route path="/dashboard/owner/chat" element={guard(["equipment_owner"], <ChatPage />)} />
                         <Route path="/dashboard/owner/notifications" element={guard(["equipment_owner"], <OwnerNotificationsPage />)} />
                         <Route path="/dashboard/owner/settings" element={guard(["equipment_owner"], <OwnerSettingsPage />)} />
@@ -176,7 +183,11 @@ const App = () => (
                         <Route path="/dashboard/admin/payments" element={guard(["admin"], <AdminPaymentsPage />)} />
                         <Route path="/dashboard/admin/offers" element={guard(["admin"], <AdminOffersPage />)} />
                         <Route path="/dashboard/admin/emi" element={guard(["admin"], <AdminEMIPage />)} />
+                        <Route path="/dashboard/admin/withdrawals" element={guard(["admin"], <AdminWithdrawalsPage />)} />
+                        <Route path="/dashboard/admin/subscriptions" element={guard(["admin"], <AdminSubscriptionsPage />)} />
+                        <Route path="/dashboard/admin/2fa" element={guard(["admin"], <TwoFactorAuth role="admin" />)} />
                         <Route path="/dashboard/admin/notifications" element={guard(["admin"], <AdminNotificationsPage />)} />
+                        <Route path="/dashboard/admin/logs" element={guard(["admin"], <AdminSystemLogsPage />)} />
                         <Route path="/dashboard/admin/settings" element={guard(["admin"], <AdminSettingsPage />)} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
